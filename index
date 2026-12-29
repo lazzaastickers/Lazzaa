@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lazza’ | لزّق</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 1080'%3E%3Crect width='1080' height='1080' fill='%23CCFF00'/%3E%3Cpath fill='%230C0C0C' d='M389 310h106v459H389zM597 334h108l-69 166h-71z'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;900&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--black:#0C0C0C;--lime:#CCFF00;--white:#F4F0E8;--line:#2c2c2c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--black);color:var(--white);font:500 16px/1.7 Cairo,sans-serif;padding-bottom:90px}
+.wrap{width:min(1040px,100% - 32px);margin:auto}
+.logo{font:700 1em/1 Poppins,sans-serif;direction:ltr;display:inline-block}
+.logo i{font-style:normal;color:var(--lime)}
+header{padding:48px 0 32px}
+header .logo{font-size:clamp(72px,21vw,220px);display:block;text-align:center}
+h1{font-size:clamp(34px,7vw,64px);font-weight:900;line-height:1.3;text-align:center}
+header p{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:32px 20px;padding:24px 0}
+.item{text-align:center}
+.peel{aspect-ratio:1;background:var(--white);border-radius:22px;padding:10px;transform:rotate(-3deg);transition:transform .2s}
+.item:nth-child(even) .peel{transform:rotate(3deg)}
+.item:hover .peel{transform:rotate(0) scale(1.04)}
+.art{width:100%;height:100%;border-radius:14px;background:var(--lime);color:var(--black);display:grid;place-items:center;font:700 72px Poppins;object-fit:contain}
+.item h3{margin-top:14px;font-size:17px}
+button{font:900 16px Cairo,sans-serif;background:var(--lime);color:var(--black);border:0;border-radius:99px;padding:8px 22px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+.bar{position:fixed;bottom:0;inset-inline:0;background:var(--lime);color:var(--black);padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.bar button{background:var(--black);color:var(--lime)}
+dialog{margin:auto;width:min(460px,100% - 24px);max-height:90vh;background:#161616;color:var(--white);border:2px solid var(--lime);border-radius:20px;padding:20px}
+dialog::backdrop{background:#000c}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row button{padding:0 12px}
+input,textarea{width:100%;margin-top:10px;padding:10px 12px;font:inherit;background:var(--black);color:var(--white);border:1px solid #555;border-radius:10px}
+.trap{position:absolute;left:-9999px}
+.actions{display:flex;gap:10px;margin-top:14px}
+.ghost{background:none;color:var(--white);border:1px solid #555}
+footer{text-align:center;padding:40px 0;font-size:28px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <span class="logo">lazza<i>’</i></span>
+  <h1>الحاجة سادة؟ لزّق.</h1>
+  <p>ستيكرز للابتوب والموبايل والزمزمية وكل حاجتك.</p>
+</header>
+<main class="wrap"><p id="status">بنحمّل الستيكرز…</p><div class="grid" id="grid"></div></main>
+<footer class="wrap"><span class="logo">lazza<i>’</i></span></footer>
+
+<div class="bar"><span id="sum">السلة فاضية</span><button id="open" disabled>اطلب</button></div>
+
+<dialog id="cart">
+  <h2>طلبك</h2>
+  <div id="lines"></div>
+  <p id="total"></p>
+  <form id="form">
+    <input name="name" placeholder="الاسم" required maxlength="60" autocomplete="name">
+    <input name="phone" placeholder="رقم الموبايل (01xxxxxxxxx)" required inputmode="tel" autocomplete="tel">
+    <textarea name="address" placeholder="العنوان بالتفصيل والمحافظة" required maxlength="300" rows="3"></textarea>
+    <input name="notes" placeholder="ملاحظات (اختياري)" maxlength="200">
+    <input class="trap" name="website" tabindex="-1" autocomplete="off">
+    <div class="actions"><button id="send">أكّد الطلب</button><button type="button" class="ghost" id="close">رجوع</button></div>
+  </form>
+  <p id="msg" role="status"></p>
+</dialog>
+
+<script>
+// حط هنا لينك الـ Web App بتاع Apps Script (اللي آخره /exec)
+const API_URL = "https://script.google.com/macros/s/AKfycbyX3F1kL4AsT1LEVZhMbwR9EQNHnzlZqdPsVzmOpcuU_HnzCFxhUXpaiL-44GGh88dCeg/exec";
+
+const DEMO = {shipping:50, products:[1,2,3,4,5,6].map(n=>({id:"demo"+n,name:"ستيكر "+n,price:15,image:""}))};
+let store = DEMO, cart = {};
+const $ = id => document.getElementById(id);
+const el = (tag, props={}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+async function load(){
+  try{
+    if(API_URL){
+      const r = await (await fetch(API_URL)).json();
+      if(!r.ok) throw 0;
+      store = r;
+    }
+    $("status").textContent = API_URL ? (store.products.length ? "" : "الستيكرز نازلة قريب.") : "نسخة تجريبية: المنتجات والأسعار دي مثال.";
+    store.products.forEach(p=>{
+      const art = p.image ? el("img",{className:"art",src:p.image,alt:p.name,loading:"lazy"}) : el("div",{className:"art",textContent:"’"});
+      const add = el("button",{textContent:"ضيف للسلة",onclick:()=>{change(p.id,1); new Audio("notification.wav").play().catch(()=>{});}});
+      $("grid").append(el("div",{className:"item"}, el("div",{className:"peel"},art), el("h3",{textContent:p.name}), el("p",{textContent:p.price+" جنيه"}), add));
+    });
+  }catch(e){ $("status").textContent = "الستيكرز محمّلتش. اعمل refresh للصفحة."; }
+}
+
+function change(id,d){
+  cart[id] = Math.min(50, Math.max(0,(cart[id]||0)+d));
+  if(!cart[id]) delete cart[id];
+  render();
+}
+
+function render(){
+  let count = 0, total = 0;
+  $("lines").replaceChildren(...Object.entries(cart).map(([id,q])=>{
+    const p = store.products.find(x=>x.id===id);
+    count += q; total += q*p.price;
+    return el("div",{className:"row"}, el("span",{textContent:p.name}),
+      el("span",{}, el("button",{type:"button",textContent:"−",ariaLabel:"قلّل",onclick:()=>change(id,-1)}), " "+q+" ",
+        el("button",{type:"button",textContent:"+",ariaLabel:"زوّد",onclick:()=>change(id,1)})));
+  }));
+  const grand = total + (count ? store.shipping : 0);
+  $("sum").textContent = count ? `${count} ستيكر، ${total} جنيه` : "السلة فاضية";
+  $("total").textContent = count ? `الشحن ${store.shipping} جنيه، الإجمالي ${grand} جنيه (الدفع عند الاستلام)` : "السلة فاضية";
+  $("open").disabled = !count;
+  $("send").disabled = !count;
+}
+
+$("open").onclick = ()=>{ $("msg").textContent=""; $("cart").showModal(); };
+$("close").onclick = ()=>$("cart").close();
+
+$("form").onsubmit = async e=>{
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  data.phone = data.phone.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
+  if(!/^01[0125]\d{8}$/.test(data.phone)) return $("msg").textContent = "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.";
+  if(!API_URL) return $("msg").textContent = "دي نسخة تجريبية، الطلب ماتبعتش.";
+  data.items = cart;
+  $("send").disabled = true; $("msg").textContent = "بنبعت طلبك…";
+  try{
+    const r = await (await fetch(API_URL,{method:"POST",body:JSON.stringify(data)})).json();
+    if(!r.ok) throw new Error(r.error);
+    cart = {}; e.target.reset(); render();
+    $("msg").textContent = `طلبك وصل ’ رقمه ${r.order} والإجمالي ${r.total} جنيه. هنكلمك نأكده.`;
+  }catch(err){
+    $("send").disabled = false;
+    $("msg").textContent = "مقدرناش نتأكد إن الطلب وصل. جرّب تاني بعد شوية، أو ابعتلنا DM.";
+  }
+};
+
+render(); load();
+</script>
+</body>
+</html>
