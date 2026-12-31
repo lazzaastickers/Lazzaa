@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lazza’ | لزّق</title>
+<meta name="description" content="ستيكرز lazza’ للابتوب والموبايل وكل حاجتك. اطلب أونلاين والدفع عند الاستلام.">
+<meta property="og:title" content="lazza’ | لزّق">
+<meta property="og:description" content="الحاجة سادة؟ لزّق.">
+<meta name="theme-color" content="#0C0C0C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 1080'%3E%3Crect width='1080' height='1080' fill='%23CCFF00'/%3E%3Cpath fill='%230C0C0C' d='M389 310h106v459H389zM597 334h108l-69 166h-71z'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;900&family=Poppins:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +17,16 @@ body{background:var(--black);color:var(--white);font:500 16px/1.7 Cairo,sans-ser
 .wrap{width:min(1040px,100% - 32px);margin:auto}
 .logo{font:700 1em/1 Poppins,sans-serif;direction:ltr;display:inline-block}
 .logo i{font-style:normal;color:var(--lime)}
-header{padding:48px 0 32px}
+header{padding:48px 0 16px}
+.steps{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.steps span{border:1px solid var(--line);border-radius:99px;padding:6px 16px;font-size:14px}
+.steps b{color:var(--lime);margin-inline-end:6px}
+.price{color:var(--lime);font-weight:900;margin-bottom:6px}
+.social{display:flex;justify-content:center;gap:14px;margin-top:18px}
+.social a{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--lime)}
+.social a:hover{background:var(--lime);color:var(--black)}
+.social svg{width:26px;height:26px}
+#hint{color:var(--lime);font-size:14px}
 header .logo{font-size:clamp(72px,21vw,220px);display:block;text-align:center}
 h1{font-size:clamp(34px,7vw,64px);font-weight:900;line-height:1.3;text-align:center}
 header p{text-align:center}
@@ -46,9 +59,11 @@ footer{text-align:center;padding:40px 0;font-size:28px}
   <span class="logo">lazza<i>’</i></span>
   <h1>الحاجة سادة؟ لزّق.</h1>
   <p>ستيكرز للابتوب والموبايل والزمزمية وكل حاجتك.</p>
+  <div class="steps"><span><b>1</b>اختار</span><span><b>2</b>اطلب</span><span><b>3</b>لزّق</span></div>
+  <nav class="social"><a class="ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/></svg></a><a class="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path fill="currentColor" stroke="none" d="M9 8c-.5.5-1 1.3-.7 2.5.6 2.4 2.8 4.6 5.2 5.2 1.2.3 2-.2 2.5-.7l.2-1.3-2.3-1.1-1 1c-1.4-.6-2.4-1.6-3-3l1-1-1.1-2.3z"/></svg></a></nav>
 </header>
 <main class="wrap"><p id="status">بنحمّل الستيكرز…</p><div class="grid" id="grid"></div></main>
-<footer class="wrap"><span class="logo">lazza<i>’</i></span></footer>
+<footer class="wrap"><span class="logo">lazza<i>’</i></span><nav class="social"><a class="ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/></svg></a><a class="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path fill="currentColor" stroke="none" d="M9 8c-.5.5-1 1.3-.7 2.5.6 2.4 2.8 4.6 5.2 5.2 1.2.3 2-.2 2.5-.7l.2-1.3-2.3-1.1-1 1c-1.4-.6-2.4-1.6-3-3l1-1-1.1-2.3z"/></svg></a></nav></footer>
 
 <div class="bar"><span id="sum">السلة فاضية</span><button id="open" disabled>اطلب</button></div>
 
@@ -56,6 +71,7 @@ footer{text-align:center;padding:40px 0;font-size:28px}
   <h2>طلبك</h2>
   <div id="lines"></div>
   <p id="total"></p>
+  <p id="hint"></p>
   <form id="form">
     <input name="name" placeholder="الاسم" required maxlength="60" autocomplete="name">
     <input name="phone" placeholder="رقم الموبايل (01xxxxxxxxx)" required inputmode="tel" autocomplete="tel">
@@ -68,11 +84,24 @@ footer{text-align:center;padding:40px 0;font-size:28px}
 </dialog>
 
 <script>
+// غيّر من هنا يوزر إنستجرام ورقم الواتساب (الرقم بكود مصر 20 ومن غير +)
+const INSTAGRAM = "lazzaa.stickers";
+const WHATSAPP = "201203598589";
+document.querySelectorAll(".ig").forEach(a=>a.href="https://instagram.com/"+INSTAGRAM);
+document.querySelectorAll(".wa").forEach(a=>a.href="https://wa.me/"+WHATSAPP);
+
 // حط هنا لينك الـ Web App بتاع Apps Script (اللي آخره /exec)
 const API_URL = "https://script.google.com/macros/s/AKfycbyX3F1kL4AsT1LEVZhMbwR9EQNHnzlZqdPsVzmOpcuU_HnzCFxhUXpaiL-44GGh88dCeg/exec";
 
-const DEMO = {shipping:50, products:[1,2,3,4,5,6].map(n=>({id:"demo"+n,name:"ستيكر "+n,price:15,image:""}))};
-let store = DEMO, cart = {};
+const DEMO = {shipping:50, minQty:5, freeFrom:200, products:[1,2,3,4,5,6].map(n=>({id:"demo"+n,name:"ستيكر "+n,price:10,image:""}))};
+let store = DEMO, cart = {}, key = Date.now()+'-'+Math.random().toString(36).slice(2), ac;
+try{ cart = JSON.parse(localStorage.getItem('lazzaCart')) || {}; }catch(_){}
+function pop(){
+  try{ ac = ac || new AudioContext(); const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+    o.frequency.setValueAtTime(700,t); o.frequency.exponentialRampToValueAtTime(240,t+.12);
+    g.gain.setValueAtTime(.15,t); g.gain.exponentialRampToValueAtTime(.001,t+.15);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(t+.15); }catch(_){}
+}
 const $ = id => document.getElementById(id);
 const el = (tag, props={}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
@@ -86,9 +115,11 @@ async function load(){
     $("status").textContent = API_URL ? (store.products.length ? "" : "الستيكرز نازلة قريب.") : "نسخة تجريبية: المنتجات والأسعار دي مثال.";
     store.products.forEach(p=>{
       const art = p.image ? el("img",{className:"art",src:p.image,alt:p.name,loading:"lazy"}) : el("div",{className:"art",textContent:"’"});
-      const add = el("button",{textContent:"ضيف للسلة",onclick:()=>{change(p.id,1); new Audio("notification.wav").play().catch(()=>{});}});
-      $("grid").append(el("div",{className:"item"}, el("div",{className:"peel"},art), el("h3",{textContent:p.name}), el("p",{textContent:p.price+" جنيه"}), add));
+      const add = el("button",{textContent:"ضيف للسلة",onclick:()=>{change(p.id,1); pop();}});
+      $("grid").append(el("div",{className:"item"}, el("div",{className:"peel"},art), el("h3",{textContent:p.name}), el("p",{className:"price",textContent:p.price+" جنيه"}), add));
     });
+    for(const id in cart) if(!store.products.some(p=>p.id===id)) delete cart[id];
+    render();
   }catch(e){ $("status").textContent = "الستيكرز محمّلتش. اعمل refresh للصفحة."; }
 }
 
@@ -100,18 +131,23 @@ function change(id,d){
 
 function render(){
   let count = 0, total = 0;
-  $("lines").replaceChildren(...Object.entries(cart).map(([id,q])=>{
+  $("lines").replaceChildren(...Object.entries(cart).filter(([id])=>store.products.some(x=>x.id===id)).map(([id,q])=>{
     const p = store.products.find(x=>x.id===id);
     count += q; total += q*p.price;
     return el("div",{className:"row"}, el("span",{textContent:p.name}),
       el("span",{}, el("button",{type:"button",textContent:"−",ariaLabel:"قلّل",onclick:()=>change(id,-1)}), " "+q+" ",
         el("button",{type:"button",textContent:"+",ariaLabel:"زوّد",onclick:()=>change(id,1)})));
   }));
-  const grand = total + (count ? store.shipping : 0);
+  const min = store.minQty || 1, free = store.freeFrom || Infinity;
+  const ship = total >= free ? 0 : store.shipping;
+  const grand = total + (count ? ship : 0);
+  const hint = !count ? "" : count < min ? `ضيف ${min-count} كمان عشان تقدر تطلب.` : total < free && free < Infinity ? `ضيف بـ ${free-total} جنيه والشحن يبقى ببلاش.` : "الشحن علينا ’";
+  $("hint").textContent = hint;
+  if(store!==DEMO) try{ localStorage.setItem('lazzaCart', JSON.stringify(cart)); }catch(_){}
   $("sum").textContent = count ? `${count} ستيكر، ${total} جنيه` : "السلة فاضية";
-  $("total").textContent = count ? `الشحن ${store.shipping} جنيه، الإجمالي ${grand} جنيه (الدفع عند الاستلام)` : "السلة فاضية";
+  $("total").textContent = count ? `الشحن ${ship} جنيه، الإجمالي ${grand} جنيه (الدفع عند الاستلام)` : "السلة فاضية";
   $("open").disabled = !count;
-  $("send").disabled = !count;
+  $("send").disabled = count < min;
 }
 
 $("open").onclick = ()=>{ $("msg").textContent=""; $("cart").showModal(); };
@@ -123,16 +159,16 @@ $("form").onsubmit = async e=>{
   data.phone = data.phone.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
   if(!/^01[0125]\d{8}$/.test(data.phone)) return $("msg").textContent = "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.";
   if(!API_URL) return $("msg").textContent = "دي نسخة تجريبية، الطلب ماتبعتش.";
-  data.items = cart;
+  data.items = cart; data.key = key;
   $("send").disabled = true; $("msg").textContent = "بنبعت طلبك…";
   try{
     const r = await (await fetch(API_URL,{method:"POST",body:JSON.stringify(data)})).json();
     if(!r.ok) throw new Error(r.error);
-    cart = {}; e.target.reset(); render();
+    cart = {}; key = Date.now()+'-'+Math.random().toString(36).slice(2); e.target.reset(); render();
     $("msg").textContent = `طلبك وصل ’ رقمه ${r.order} والإجمالي ${r.total} جنيه. هنكلمك نأكده.`;
   }catch(err){
     $("send").disabled = false;
-    $("msg").textContent = "مقدرناش نتأكد إن الطلب وصل. جرّب تاني بعد شوية، أو ابعتلنا DM.";
+    $("msg").textContent = "مقدرناش نتأكد إن الطلب وصل. جرّب تاني بعد شوية، أو ابعتلنا على واتساب.";
   }
 };
 
