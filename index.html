@@ -51,6 +51,25 @@ input,textarea{width:100%;margin-top:10px;padding:10px 12px;font:inherit;backgro
 .actions{display:flex;gap:10px;margin-top:14px}
 .ghost{background:none;color:var(--white);border:1px solid #555}
 footer{text-align:center;padding:40px 0;font-size:28px}
+.tools,.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.chips button{background:none;color:var(--white);border:1px solid #555}
+.chips button[aria-pressed=true]{background:var(--lime);color:var(--black)}
+.peel{position:relative}
+.peel::after{content:"";position:absolute;right:0;bottom:0;width:0;height:0;background:linear-gradient(135deg,#bbb 50%,var(--black) 50%);border-top-left-radius:12px;transition:.25s}
+.item:hover .peel::after,.item:active .peel::after{width:34px;height:34px}
+.out .art{filter:grayscale(1);opacity:.4}
+.secret{background:none;color:var(--lime);padding:0 6px;opacity:.35;font:700 20px Poppins}
+.meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--lime);transition:width .4s}
+.fall{position:fixed;top:-60px;color:var(--lime);font:700 40px Poppins;pointer-events:none;z-index:9;animation:fall 2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.lid{position:relative;aspect-ratio:16/10;background:#9a9a9f;border:8px solid #555;border-radius:14px;overflow:hidden;margin-top:10px}
+.lid img,.lid div{position:absolute;width:22%;aspect-ratio:1;object-fit:contain;touch-action:none;cursor:grab}
+.base{height:12px;background:#666;border-radius:0 0 20px 20px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.strip .art,.slots .art{width:72px;height:72px;flex:none;font-size:32px}
+.strip button{padding:0;background:none;border-radius:12px}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -61,16 +80,21 @@ footer{text-align:center;padding:40px 0;font-size:28px}
   <p>ستيكرز للابتوب والموبايل والزمزمية وكل حاجتك.</p>
   <div class="steps"><span><b>1</b>اختار</span><span><b>2</b>اطلب</span><span><b>3</b>لزّق</span></div>
   <nav class="social"><a class="ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/></svg></a><a class="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path fill="currentColor" stroke="none" d="M9 8c-.5.5-1 1.3-.7 2.5.6 2.4 2.8 4.6 5.2 5.2 1.2.3 2-.2 2.5-.7l.2-1.3-2.3-1.1-1 1c-1.4-.6-2.4-1.6-3-3l1-1-1.1-2.3z"/></svg></a></nav>
+  <div class="tools"><button id="try">جرّب على اللابتوب</button><button id="luck">حظك إيه؟</button></div>
+  <p>وفيه فاصلة ’ مستخبية، لاقيها وخد ستيكر هدية.</p>
 </header>
-<main class="wrap"><p id="status">بنحمّل الستيكرز…</p><div class="grid" id="grid"></div></main>
+<main class="wrap"><p id="status">بنحمّل الستيكرز…</p><div class="chips" id="chips"></div><div class="grid" id="grid"></div></main>
 <footer class="wrap"><span class="logo">lazza<i>’</i></span><nav class="social"><a class="ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/></svg></a><a class="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path fill="currentColor" stroke="none" d="M9 8c-.5.5-1 1.3-.7 2.5.6 2.4 2.8 4.6 5.2 5.2 1.2.3 2-.2 2.5-.7l.2-1.3-2.3-1.1-1 1c-1.4-.6-2.4-1.6-3-3l1-1-1.1-2.3z"/></svg></a></nav></footer>
 
 <div class="bar"><span id="sum">السلة فاضية</span><button id="open" disabled>اطلب</button></div>
+
+<dialog id="fx"></dialog>
 
 <dialog id="cart">
   <h2>طلبك</h2>
   <div id="lines"></div>
   <p id="total"></p>
+  <div class="meter"><i id="fill"></i></div>
   <p id="hint"></p>
   <form id="form">
     <input name="name" placeholder="الاسم" required maxlength="60" autocomplete="name">
@@ -85,8 +109,8 @@ footer{text-align:center;padding:40px 0;font-size:28px}
 
 <script>
 // غيّر من هنا يوزر إنستجرام ورقم الواتساب (الرقم بكود مصر 20 ومن غير +)
-const INSTAGRAM = "lazzaa.soon";
-const WHATSAPP = "201500460828";
+const INSTAGRAM = "lazzaa.stickers";
+const WHATSAPP = "201203598589";
 document.querySelectorAll(".ig").forEach(a=>a.href="https://instagram.com/"+INSTAGRAM);
 document.querySelectorAll(".wa").forEach(a=>a.href="https://wa.me/"+WHATSAPP);
 
@@ -105,6 +129,81 @@ function pop(){
 const $ = id => document.getElementById(id);
 const el = (tag, props={}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
+const art = p => p.image ? el("img",{className:"art",src:p.image,alt:p.name,loading:"lazy",draggable:false}) : el("div",{className:"art",textContent:"’"});
+const live = () => store.products.filter(p=>!p.soldOut);
+let gift = false;
+
+function card(p){
+  const add = el("button",{textContent:p.soldOut?"خلص":"ضيف للسلة",disabled:!!p.soldOut,onclick:()=>{change(p.id,1); pop();}});
+  const c = el("div",{className:"item"+(p.soldOut?" out":"")}, el("div",{className:"peel"},art(p)), el("h3",{textContent:p.name}), el("p",{className:"price",textContent:p.price+" جنيه"}), add);
+  c.dataset.mood = p.mood || "";
+  return c;
+}
+function moods(){
+  const list = [...new Set(store.products.map(p=>p.mood).filter(Boolean))];
+  if(!list.length) return;
+  ["الكل",...list].forEach((m,i)=>{
+    const b = el("button",{textContent:m,ariaPressed:String(!i),onclick:()=>{
+      [...$("chips").children].forEach(x=>x.ariaPressed=String(x===b));
+      [...$("grid").children].forEach(c=>c.hidden = i>0 && c.dataset.mood!==m);
+    }});
+    $("chips").append(b);
+  });
+}
+function hide(){
+  const cards = $("grid").children;
+  if(!cards.length) return;
+  const s = el("button",{className:"secret",textContent:"’",ariaLabel:"الفاصلة المستخبية",onclick:()=>{ gift=true; rain(); s.remove(); alert("لقيت الفاصلة ’ ليك ستيكر هدية مع طلبك."); }});
+  cards[Math.floor(Math.random()*cards.length)].append(s);
+}
+function rain(){
+  const host = document.querySelector("dialog[open]") || document.body;
+  for(let i=0;i<30;i++){
+    const f = el("span",{className:"fall",textContent:"’"});
+    f.style.left = Math.random()*95+"vw"; f.style.animationDelay = Math.random()*.7+"s";
+    host.append(f); setTimeout(()=>f.remove(),3000);
+  }
+}
+function openFx(title,...nodes){
+  $("fx").replaceChildren(el("h2",{textContent:title}), ...nodes, el("button",{className:"ghost",textContent:"رجوع",onclick:()=>$("fx").close()}));
+  $("fx").showModal();
+}
+function addAll(ids){ ids.forEach(id=>change(id,1)); pop(); $("fx").close(); }
+
+function drag(node){
+  node.onpointerdown = e=>{ e.preventDefault(); node.setPointerCapture(e.pointerId); };
+  node.onpointermove = e=>{
+    if(!node.hasPointerCapture(e.pointerId)) return;
+    const r = node.parentNode.getBoundingClientRect();
+    node.style.left = Math.max(0,Math.min(78,(e.clientX-r.left)/r.width*100-11))+"%";
+    node.style.top = Math.max(0,Math.min(65,(e.clientY-r.top)/r.height*100-17))+"%";
+  };
+}
+$("try").onclick = ()=>{
+  const lid = el("div",{className:"lid"});
+  const all = el("button",{textContent:"ضيف كل دول للسلة",onclick:()=>addAll([...lid.children].map(n=>n.dataset.id))});
+  const strip = el("div",{className:"strip"}, ...live().map(p=>el("button",{ariaLabel:p.name,onclick:()=>{
+    const n = art(p); n.dataset.id = p.id; n.style.left = Math.random()*70+"%"; n.style.top = Math.random()*60+"%";
+    n.ondblclick = ()=>n.remove(); drag(n); lid.append(n);
+  }}, art(p))));
+  openFx("جرّب على اللابتوب", el("p",{textContent:"دوس على ستيكر يتلزق، اسحبه مكانه، ودوستين يتشال."}), lid, el("div",{className:"base"}), strip, all);
+};
+$("luck").onclick = ()=>{
+  const pool = live();
+  if(!pool.length) return;
+  const rand = () => pool[Math.floor(Math.random()*pool.length)];
+  const mix = [...pool].sort(()=>Math.random()-.5).slice(0,5);
+  const slots = el("div",{className:"slots"}, ...mix.map(()=>art(rand())));
+  const all = el("button",{textContent:"ضيفهم للسلة",disabled:true,onclick:()=>addAll(mix.map(p=>p.id))});
+  openFx("حظك إيه؟", slots, all);
+  let t = 0;
+  const spin = setInterval(()=>{
+    t++;
+    mix.forEach((p,i)=>{ if(t<8+i*4) slots.children[i].replaceWith(art(rand())); else if(t===8+i*4){ slots.children[i].replaceWith(art(p)); pop(); } });
+    if(t>=8+mix.length*4){ clearInterval(spin); all.disabled=false; }
+  },90);
+};
+
 async function load(){
   try{
     if(API_URL){
@@ -113,20 +212,19 @@ async function load(){
       store = r;
     }
     $("status").textContent = API_URL ? (store.products.length ? "" : "الستيكرز نازلة قريب.") : "نسخة تجريبية: المنتجات والأسعار دي مثال.";
-    store.products.forEach(p=>{
-      const art = p.image ? el("img",{className:"art",src:p.image,alt:p.name,loading:"lazy"}) : el("div",{className:"art",textContent:"’"});
-      const add = el("button",{textContent:"ضيف للسلة",onclick:()=>{change(p.id,1); pop();}});
-      $("grid").append(el("div",{className:"item"}, el("div",{className:"peel"},art), el("h3",{textContent:p.name}), el("p",{className:"price",textContent:p.price+" جنيه"}), add));
-    });
-    for(const id in cart) if(!store.products.some(p=>p.id===id)) delete cart[id];
+    $("grid").append(...store.products.map(card)); moods(); hide();
+    for(const id in cart) if(!live().some(p=>p.id===id)) delete cart[id];
     render();
   }catch(e){ $("status").textContent = "الستيكرز محمّلتش. اعمل refresh للصفحة."; }
 }
 
 function change(id,d){
+  const sum = () => Object.entries(cart).reduce((t,[i,q])=>t+q*(store.products.find(p=>p.id===i)?.price||0),0);
+  const before = sum();
   cart[id] = Math.min(50, Math.max(0,(cart[id]||0)+d));
   if(!cart[id]) delete cart[id];
   render();
+  if(before < store.freeFrom && sum() >= store.freeFrom) rain();
 }
 
 function render(){
@@ -143,6 +241,7 @@ function render(){
   const grand = total + (count ? ship : 0);
   const hint = !count ? "" : count < min ? `ضيف ${min-count} كمان عشان تقدر تطلب.` : total < free && free < Infinity ? `ضيف بـ ${free-total} جنيه والشحن يبقى ببلاش.` : "الشحن علينا ’";
   $("hint").textContent = hint;
+  $("fill").style.width = Math.min(100, total/free*100)+"%";
   if(store!==DEMO) try{ localStorage.setItem('lazzaCart', JSON.stringify(cart)); }catch(_){}
   $("sum").textContent = count ? `${count} ستيكر، ${total} جنيه` : "السلة فاضية";
   $("total").textContent = count ? `الشحن ${ship} جنيه، الإجمالي ${grand} جنيه (الدفع عند الاستلام)` : "السلة فاضية";
@@ -159,12 +258,12 @@ $("form").onsubmit = async e=>{
   data.phone = data.phone.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
   if(!/^01[0125]\d{8}$/.test(data.phone)) return $("msg").textContent = "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.";
   if(!API_URL) return $("msg").textContent = "دي نسخة تجريبية، الطلب ماتبعتش.";
-  data.items = cart; data.key = key;
+  data.items = cart; data.key = key; data.gift = gift;
   $("send").disabled = true; $("msg").textContent = "بنبعت طلبك…";
   try{
     const r = await (await fetch(API_URL,{method:"POST",body:JSON.stringify(data)})).json();
     if(!r.ok) throw new Error(r.error);
-    cart = {}; key = Date.now()+'-'+Math.random().toString(36).slice(2); e.target.reset(); render();
+    cart = {}; gift = false; key = Date.now()+'-'+Math.random().toString(36).slice(2); e.target.reset(); render();
     $("msg").textContent = `طلبك وصل ’ رقمه ${r.order} والإجمالي ${r.total} جنيه. هنكلمك نأكده.`;
   }catch(err){
     $("send").disabled = false;
