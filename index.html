@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lazza’ | لزّق</title>
-<meta name="description" content="ستيكرز lazza’ للابتوب والموبايل وكل حاجتك. اطلب أونلاين والدفع عند الاستلام.">
+<meta name="description" content="ستيكرز lazza’ للابتوب والموبايل وكل حاجتك. اطلب أونلاين ">
 <meta property="og:title" content="lazza’ | لزّق">
 <meta property="og:description" content="الحاجة سادة؟ لزّق.">
 <meta name="theme-color" content="#0C0C0C">
@@ -58,7 +58,6 @@ footer{text-align:center;padding:40px 0;font-size:28px}
 .peel::after{content:"";position:absolute;right:0;bottom:0;width:0;height:0;background:linear-gradient(135deg,#bbb 50%,var(--black) 50%);border-top-left-radius:12px;transition:.25s}
 .item:hover .peel::after,.item:active .peel::after{width:34px;height:34px}
 .out .art{filter:grayscale(1);opacity:.4}
-.secret{background:none;color:var(--lime);padding:0 6px;opacity:.35;font:700 20px Poppins}
 .meter{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--lime);transition:width .4s}
 .fall{position:fixed;top:-60px;color:var(--lime);font:700 40px Poppins;pointer-events:none;z-index:9;animation:fall 2s ease-in forwards}
@@ -73,6 +72,17 @@ footer{text-align:center;padding:40px 0;font-size:28px}
 .strip .art,.slots .art{width:72px;height:72px;flex:none;font-size:32px}
 .strip button{padding:0;background:none;border-radius:12px}
 .slots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0}
+.stock{font-size:13px;color:#aaa;margin-bottom:6px;direction:ltr}
+.out .stock{color:#ff7b7b}
+.out .peel::before{content:"";position:absolute;inset:12%;z-index:1;background:
+ linear-gradient(45deg,transparent 47%,#ff5a5acc 47% 53%,transparent 53%),
+ linear-gradient(-45deg,transparent 47%,#ff5a5acc 47% 53%,transparent 53%)}
+#pay{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;text-align:center}
+#pay[hidden]{display:none}
+.opts{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.opts button{display:flex;align-items:center;gap:8px}
+.opts img{height:28px;border-radius:6px}
+.num{font:700 24px Poppins;direction:ltr;color:var(--lime)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -84,7 +94,6 @@ footer{text-align:center;padding:40px 0;font-size:28px}
   <div class="steps"><span><b>1</b>اختار</span><span><b>2</b>اطلب</span><span><b>3</b>لزّق</span></div>
   <nav class="social"><a class="ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/></svg></a><a class="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path fill="currentColor" stroke="none" d="M9 8c-.5.5-1 1.3-.7 2.5.6 2.4 2.8 4.6 5.2 5.2 1.2.3 2-.2 2.5-.7l.2-1.3-2.3-1.1-1 1c-1.4-.6-2.4-1.6-3-3l1-1-1.1-2.3z"/></svg></a></nav>
   <div class="tools"><button id="try">جرّب الستيكرز</button><button id="luck">حظك إيه؟</button></div>
-  <p>وفيه فاصلة ’ مستخبية، لاقيها وخد ستيكر هدية.</p>
 </header>
 <main class="wrap"><p id="status">بنحمّل الستيكرز…</p><div class="chips" id="chips"></div><div class="grid" id="grid"></div></main>
 <footer class="wrap"><span class="logo">lazza<i>’</i></span><nav class="social"><a class="ig" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/></svg></a><a class="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path fill="currentColor" stroke="none" d="M9 8c-.5.5-1 1.3-.7 2.5.6 2.4 2.8 4.6 5.2 5.2 1.2.3 2-.2 2.5-.7l.2-1.3-2.3-1.1-1 1c-1.4-.6-2.4-1.6-3-3l1-1-1.1-2.3z"/></svg></a></nav></footer>
@@ -97,7 +106,7 @@ footer{text-align:center;padding:40px 0;font-size:28px}
   <h2>طلبك</h2>
   <div id="lines"></div>
   <p id="total"></p>
-  <div class="meter"><i id="fill"></i></div>
+  
   <p id="hint"></p>
   <form id="form">
     <input name="name" placeholder="الاسم" required maxlength="60" autocomplete="name">
@@ -108,11 +117,17 @@ footer{text-align:center;padding:40px 0;font-size:28px}
     <div class="actions"><button id="send">أكّد الطلب</button><button type="button" class="ghost" id="close">رجوع</button></div>
   </form>
   <p id="msg" role="status"></p>
+  <div id="pay" hidden>
+    <div class="opts"></div>
+    <div id="payinfo"></div>
+    <p>بعد التحويل ابعتلنا صورته على <a class="wa" target="_blank" rel="noopener" style="color:var(--lime)">واتساب</a>.</p>
+    <button type="button" class="ghost" onclick="document.getElementById('cart').close()">تمام</button>
+  </div>
 </dialog>
 
 <script>
 // غيّر من هنا يوزر إنستجرام ورقم الواتساب (الرقم بكود مصر 20 ومن غير +)
-const INSTAGRAM = "lazzaa.soon";
+const INSTAGRAM = "lazzaa.stickers";
 const WHATSAPP = "201500460828";
 document.querySelectorAll(".ig").forEach(a=>a.href="https://instagram.com/"+INSTAGRAM);
 document.querySelectorAll(".wa").forEach(a=>a.href="https://wa.me/"+WHATSAPP);
@@ -120,7 +135,7 @@ document.querySelectorAll(".wa").forEach(a=>a.href="https://wa.me/"+WHATSAPP);
 // حط هنا لينك الـ Web App بتاع Apps Script (اللي آخره /exec)
 const API_URL = "https://script.google.com/macros/s/AKfycbyX3F1kL4AsT1LEVZhMbwR9EQNHnzlZqdPsVzmOpcuU_HnzCFxhUXpaiL-44GGh88dCeg/exec";
 
-const DEMO = {shipping:50, minQty:5, freeFrom:200, products:[1,2,3,4,5,6].map(n=>({id:"demo"+n,name:"ستيكر "+n,price:10,image:""}))};
+const DEMO = {minQty:5, products:[1,2,3,4,5,6].map(n=>({id:"demo"+n,name:"ستيكر "+n,price:10,image:""}))};
 let store = DEMO, cart = {}, key = Date.now()+'-'+Math.random().toString(36).slice(2), ac;
 try{ cart = JSON.parse(localStorage.getItem('lazzaCart')) || {}; }catch(_){}
 function pop(){
@@ -134,11 +149,25 @@ const el = (tag, props={}, ...kids) => { const e = Object.assign(document.create
 
 const art = p => p.image ? el("img",{className:"art",src:p.image,alt:p.name,loading:"lazy",draggable:false}) : el("div",{className:"art",textContent:"’"});
 const live = () => store.products.filter(p=>!p.soldOut);
-let gift = false;
+
+const left = id => store.products.find(p=>p.id===id)?.left ?? 50;
+
+// لوجو كل طريقة دفع: ارفعه على GitHub في فولدر pay
+const PAY = [
+  {label:"InstaPay", img:"pay/instapay.png", num:"01203598589", owner:"Peter Shenouda"},
+  {label:"Vodafone Cash", img:"pay/vodafone.png", num:"01098222343", owner:"Shenouda"}
+];
+PAY.forEach(m=>{
+  const logo = el("img",{src:m.img,alt:""}); logo.onerror = ()=>logo.remove();
+  document.querySelector(".opts").append(el("button",{type:"button",onclick:()=>{
+    const copy = el("button",{type:"button",textContent:"انسخ الرقم",onclick:()=>navigator.clipboard.writeText(m.num).then(()=>copy.textContent="اتنسخ ’")});
+    $("payinfo").replaceChildren(el("p",{className:"num",textContent:m.num}), el("p",{textContent:"باسم "+m.owner}), copy);
+  }}, logo, m.label));
+});
 
 function card(p){
   const add = el("button",{textContent:p.soldOut?"خلص":"ضيف للسلة",disabled:!!p.soldOut,onclick:()=>{change(p.id,1); pop();}});
-  const c = el("div",{className:"item"+(p.soldOut?" out":"")}, el("div",{className:"peel"},art(p)), el("h3",{textContent:p.name}), el("p",{className:"price",textContent:p.price+" جنيه"}), add);
+  const c = el("div",{className:"item"+(p.soldOut?" out":"")}, el("div",{className:"peel"},art(p)), el("h3",{textContent:p.name}), el("p",{className:"price",textContent:p.price+" جنيه"}), el("p",{className:"stock",textContent:p.soldOut?"out of stock":p.left!=null?`only ${p.left} in stock`:""}), add);
   c.dataset.mood = p.mood || "";
   return c;
 }
@@ -152,12 +181,6 @@ function moods(){
     }});
     $("chips").append(b);
   });
-}
-function hide(){
-  const cards = $("grid").children;
-  if(!cards.length) return;
-  const s = el("button",{className:"secret",textContent:"’",ariaLabel:"الفاصلة المستخبية",onclick:()=>{ gift=true; rain(); s.remove(); alert("لقيت الفاصلة ’ ليك ستيكر هدية مع طلبك."); }});
-  cards[Math.floor(Math.random()*cards.length)].append(s);
 }
 function rain(){
   const host = document.querySelector("dialog[open]") || document.body;
@@ -269,19 +292,17 @@ async function load(){
       store = r;
     }
     $("status").textContent = API_URL ? (store.products.length ? "" : "الستيكرز نازلة قريب.") : "نسخة تجريبية: المنتجات والأسعار دي مثال.";
-    $("grid").append(...store.products.map(card)); moods(); hide();
-    for(const id in cart) if(!live().some(p=>p.id===id)) delete cart[id];
+    $("grid").replaceChildren(); $("chips").replaceChildren();
+    $("grid").append(...store.products.map(card)); moods();
+    for(const id in cart) { if(!live().some(p=>p.id===id)) delete cart[id]; else cart[id] = Math.min(cart[id], left(id)); }
     render();
   }catch(e){ $("status").textContent = "الستيكرز محمّلتش. اعمل refresh للصفحة."; }
 }
 
 function change(id,d){
-  const sum = () => Object.entries(cart).reduce((t,[i,q])=>t+q*(store.products.find(p=>p.id===i)?.price||0),0);
-  const before = sum();
-  cart[id] = Math.min(50, Math.max(0,(cart[id]||0)+d));
+  cart[id] = Math.min(50, left(id), Math.max(0,(cart[id]||0)+d));
   if(!cart[id]) delete cart[id];
   render();
-  if(before < store.freeFrom && sum() >= store.freeFrom) rain();
 }
 
 function render(){
@@ -293,20 +314,16 @@ function render(){
       el("span",{}, el("button",{type:"button",textContent:"−",ariaLabel:"قلّل",onclick:()=>change(id,-1)}), " "+q+" ",
         el("button",{type:"button",textContent:"+",ariaLabel:"زوّد",onclick:()=>change(id,1)})));
   }));
-  const min = store.minQty || 1, free = store.freeFrom || Infinity;
-  const ship = total >= free ? 0 : store.shipping;
-  const grand = total + (count ? ship : 0);
-  const hint = !count ? "" : count < min ? `ضيف ${min-count} كمان عشان تقدر تطلب.` : total < free && free < Infinity ? `ضيف بـ ${free-total} جنيه والشحن يبقى ببلاش.` : "الشحن علينا ’";
-  $("hint").textContent = hint;
-  $("fill").style.width = Math.min(100, total/free*100)+"%";
+  const min = store.minQty || 1;
+  $("hint").textContent = count && count < min ? `ضيف ${min-count} كمان عشان تقدر تطلب.` : "";
   if(store!==DEMO) try{ localStorage.setItem('lazzaCart', JSON.stringify(cart)); }catch(_){}
   $("sum").textContent = count ? `${count} ستيكر، ${total} جنيه` : "السلة فاضية";
-  $("total").textContent = count ? `الشحن ${ship} جنيه، الإجمالي ${grand} جنيه (الدفع عند الاستلام)` : "السلة فاضية";
+  $("total").textContent = count ? `سعر الستيكرز ${total} جنيه (من غير الشحن)` : "";
   $("open").disabled = !count;
   $("send").disabled = count < min;
 }
 
-$("open").onclick = ()=>{ $("msg").textContent=""; $("cart").showModal(); };
+$("open").onclick = ()=>{ $("msg").textContent=""; $("pay").hidden=true; $("form").hidden=false; $("cart").showModal(); };
 $("close").onclick = ()=>$("cart").close();
 
 $("form").onsubmit = async e=>{
@@ -315,15 +332,17 @@ $("form").onsubmit = async e=>{
   data.phone = data.phone.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
   if(!/^01[0125]\d{8}$/.test(data.phone)) return $("msg").textContent = "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.";
   if(!API_URL) return $("msg").textContent = "دي نسخة تجريبية، الطلب ماتبعتش.";
-  data.items = cart; data.key = key; data.gift = gift;
+  data.items = cart; data.key = key;
   $("send").disabled = true; $("msg").textContent = "بنبعت طلبك…";
   try{
     const r = await (await fetch(API_URL,{method:"POST",body:JSON.stringify(data)})).json();
     if(!r.ok) throw new Error(r.error);
-    cart = {}; gift = false; key = Date.now()+'-'+Math.random().toString(36).slice(2); e.target.reset(); render();
-    $("msg").textContent = `طلبك وصل ’ رقمه ${r.order} والإجمالي ${r.total} جنيه. هنكلمك نأكده.`;
+    cart = {}; key = Date.now()+'-'+Math.random().toString(36).slice(2); e.target.reset(); render();
+    $("msg").textContent = `تم استلام الأوردر بنجاح، وهنبلغ حضرتك في أسرع وقت بمصاريف الشحن. دلوقتي تقدر تدفع فلوس الشحن من خلال إنستاباي أو محفظة فودافون كاش. رقم الأوردر ${r.order}، وسعر الستيكرز ${r.total} جنيه.`;
+    $("payinfo").replaceChildren(); $("pay").hidden=false; $("form").hidden=true; rain(); load();
   }catch(err){
     $("send").disabled = false;
+    if(err.message==="item"){ load(); return $("msg").textContent = "فيه ستيكر كميته قلت أو خلص. راجع السلة وأكّد تاني."; }
     $("msg").textContent = "مقدرناش نتأكد إن الطلب وصل. جرّب تاني بعد شوية، أو ابعتلنا على واتساب.";
   }
 };
