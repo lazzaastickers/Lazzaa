@@ -338,7 +338,7 @@ $("form").onsubmit = async e=>{
     const r = await (await fetch(API_URL,{method:"POST",body:JSON.stringify(data)})).json();
     if(!r.ok) throw new Error(r.error);
     cart = {}; key = Date.now()+'-'+Math.random().toString(36).slice(2); e.target.reset(); render();
-    $("msg").textContent = `تم استلام الأوردر بنجاح، وهنبلغ حضرتك في أسرع وقت بمصاريف الشحن. دلوقتي تقدر تدفع فلوس الشحن من خلال إنستاباي أو محفظة فودافون كاش. رقم الأوردر ${r.order}، وسعر الستيكرز ${r.total} جنيه.`;
+    $("msg").textContent = `تم استلام الأوردر بنجاح، وهنبلغ حضرتك في أسرع وقت بمصاريف الشحن وطرق دفعها. دلوقتي تقدر تدفع فلوس الاوردر بدون الشحن من خلال إنستاباي أو محفظة فودافون كاش حتى يتم التواصل مع حضرتكم ومعرفة مصاريف الشحن وطرق دفعها. رقم الأوردر ${r.order}، وسعر الستيكرز ${r.total} جنيه.`;
     $("payinfo").replaceChildren(); $("pay").hidden=false; $("form").hidden=true; rain(); load();
   }catch(err){
     $("send").disabled = false;
