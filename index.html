@@ -48,6 +48,9 @@ dialog::backdrop{background:#000c}
 .row button{padding:0 12px}
 input,textarea{width:100%;margin-top:10px;padding:10px 12px;font:inherit;background:var(--black);color:var(--white);border:1px solid #555;border-radius:10px}
 .trap{position:absolute;left:-9999px}
+.code{display:flex;gap:8px;align-items:end}
+.ways label{display:block;margin-top:8px;cursor:pointer}
+.ways input{width:auto;margin:0 0 0 8px;accent-color:var(--lime)}
 .actions{display:flex;gap:10px;margin-top:14px}
 .ghost{background:none;color:var(--white);border:1px solid #555}
 footer{text-align:center;padding:40px 0;font-size:28px}
@@ -109,18 +112,26 @@ footer{text-align:center;padding:40px 0;font-size:28px}
   
   <p id="hint"></p>
   <form id="form">
+    <div class="ways">
+      <label><input type="radio" name="method" value="ship" checked>توصيل (أقل حاجة 5 ستيكرز)</label>
+      <label><input type="radio" name="method" value="meet">مقابلة في أماكن محددة (أي عدد)</label>
+    </div>
     <input name="name" placeholder="الاسم" required maxlength="60" autocomplete="name">
     <input name="phone" placeholder="رقم الموبايل (01xxxxxxxxx)" required inputmode="tel" autocomplete="tel">
     <textarea name="address" placeholder="العنوان بالتفصيل والمحافظة" required maxlength="300" rows="3"></textarea>
     <input name="notes" placeholder="ملاحظات (اختياري)" maxlength="200">
+    <div class="code"><input name="promo" placeholder="برومو كود (لو معاك)" maxlength="30" autocomplete="off"><button type="button" id="apply">طبّق</button></div>
+    <p id="codemsg" role="status"></p>
     <input class="trap" name="website" tabindex="-1" autocomplete="off">
     <div class="actions"><button id="send">أكّد الطلب</button><button type="button" class="ghost" id="close">رجوع</button></div>
   </form>
   <p id="msg" role="status"></p>
   <div id="pay" hidden>
+    <div id="payparts">
     <div class="opts"></div>
     <div id="payinfo"></div>
     <p>بعد التحويل ابعتلنا صورته على <a class="wa" target="_blank" rel="noopener" style="color:var(--lime)">واتساب</a>.</p>
+    </div>
     <button type="button" class="ghost" onclick="document.getElementById('cart').close()">تمام</button>
   </div>
 </dialog>
@@ -136,7 +147,7 @@ document.querySelectorAll(".wa").forEach(a=>a.href="https://wa.me/"+WHATSAPP);
 const API_URL = "https://script.google.com/macros/s/AKfycbyX3F1kL4AsT1LEVZhMbwR9EQNHnzlZqdPsVzmOpcuU_HnzCFxhUXpaiL-44GGh88dCeg/exec";
 
 const DEMO = {minQty:5, products:[1,2,3,4,5,6].map(n=>({id:"demo"+n,name:"ستيكر "+n,price:10,image:""}))};
-let store = DEMO, cart = {}, key = Date.now()+'-'+Math.random().toString(36).slice(2), ac;
+let promo = null, store = DEMO, cart = {}, key = Date.now()+'-'+Math.random().toString(36).slice(2), ac;
 try{ cart = JSON.parse(localStorage.getItem('lazzaCart')) || {}; }catch(_){}
 function pop(){
   try{ ac = ac || new AudioContext(); const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
@@ -314,15 +325,34 @@ function render(){
       el("span",{}, el("button",{type:"button",textContent:"−",ariaLabel:"قلّل",onclick:()=>change(id,-1)}), " "+q+" ",
         el("button",{type:"button",textContent:"+",ariaLabel:"زوّد",onclick:()=>change(id,1)})));
   }));
-  const min = store.minQty || 1;
-  $("hint").textContent = count && count < min ? `ضيف ${min-count} كمان عشان تقدر تطلب.` : "";
+  const meet = $("form").elements.method.value === "meet";
+  const min = meet ? 1 : store.minQty || 1;
+  $("form").elements.address.placeholder = meet ? "المنطقة اللي تحب نتقابل فيها" : "العنوان بالتفصيل والمحافظة";
+  $("hint").textContent = meet ? "مكان المقابلة وميعادها هنتفق عليهم على واتساب." : count && count < min ? `ضيف ${min-count} كمان عشان تقدر تطلب بالتوصيل، أو اختار مقابلة.` : "التوصيل ومصاريفه هنتفق عليهم بعدين.";
   if(store!==DEMO) try{ localStorage.setItem('lazzaCart', JSON.stringify(cart)); }catch(_){}
   $("sum").textContent = count ? `${count} ستيكر، ${total} جنيه` : "السلة فاضية";
-  $("total").textContent = count ? `سعر الستيكرز ${total} جنيه (من غير الشحن)` : "";
+  const off = promo ? Math.min(total, promo.percent ? Math.round(total*promo.off/100) : promo.off) : 0;
+  $("total").textContent = count ? `سعر الستيكرز ${total-off} جنيه${off ? ` بعد خصم ${off}` : ""} (من غير التوصيل)` : "";
   $("open").disabled = !count;
   $("send").disabled = count < min;
 }
 
+$("form").addEventListener("change", e=>{ if(e.target.name==="method") render(); });
+const codeBox = $("form").elements.promo;
+codeBox.oninput = ()=>{ promo = null; $("codemsg").textContent = ""; render(); };
+codeBox.onkeydown = e=>{ if(e.key==="Enter"){ e.preventDefault(); $("apply").click(); } };
+$("apply").onclick = async ()=>{
+  const code = codeBox.value.trim();
+  if(!code || !API_URL) return;
+  $("codemsg").textContent = "بنراجع الكود…";
+  try{
+    const r = await (await fetch(API_URL+"?promo="+encodeURIComponent(code))).json();
+    if(codeBox.value.trim()!==code) return;
+    promo = r.ok ? r.promo : null;
+    $("codemsg").textContent = promo ? "الكود اتطبق ’" : "الكود ده مش موجود.";
+  }catch(_){ $("codemsg").textContent = "مقدرناش نراجع الكود. جرّب تاني."; }
+  render();
+};
 $("open").onclick = ()=>{ $("msg").textContent=""; $("pay").hidden=true; $("form").hidden=false; $("cart").showModal(); };
 $("close").onclick = ()=>$("cart").close();
 
@@ -337,11 +367,15 @@ $("form").onsubmit = async e=>{
   try{
     const r = await (await fetch(API_URL,{method:"POST",body:JSON.stringify(data)})).json();
     if(!r.ok) throw new Error(r.error);
-    cart = {}; key = Date.now()+'-'+Math.random().toString(36).slice(2); e.target.reset(); render();
-    $("msg").textContent = `تم استلام الأوردر بنجاح، وهنبلغ حضرتك في أسرع وقت بمصاريف الشحن وطرق دفعها. دلوقتي تقدر تدفع فلوس الاوردر بدون الشحن من خلال إنستاباي أو محفظة فودافون كاش حتى يتم التواصل مع حضرتكم ومعرفة مصاريف الشحن وطرق دفعها. رقم الأوردر ${r.order}، وسعر الستيكرز ${r.total} جنيه.`;
+    cart = {}; promo = null; $("codemsg").textContent = ""; key = Date.now()+'-'+Math.random().toString(36).slice(2); e.target.reset(); render();
+    $("msg").textContent = `تم استلام الأوردر بنجاح، وهنبلغ حضرتك في أسرع وقت بمصاريف الشحن. دلوقتي تقدر تدفع فلوس الشحن من خلال إنستاباي أو محفظة فودافون كاش. رقم الأوردر ${r.order}، وسعر الستيكرز ${r.total} جنيه.`;
+    const meet = data.method === "meet";
+    if(meet) $("msg").textContent = `تم استلام الأوردر بنجاح، وهنكلمك على واتساب نتفق على مكان وميعاد المقابلة. رقم الأوردر ${r.order}، وسعر الستيكرز ${r.total} جنيه.`;
+    $("payparts").hidden = meet;
     $("payinfo").replaceChildren(); $("pay").hidden=false; $("form").hidden=true; rain(); load();
   }catch(err){
     $("send").disabled = false;
+    if(err.message==="promo") return $("msg").textContent = "البرومو كود مش صح. عدّله أو امسحه وأكّد تاني.";
     if(err.message==="item"){ load(); return $("msg").textContent = "فيه ستيكر كميته قلت أو خلص. راجع السلة وأكّد تاني."; }
     $("msg").textContent = "مقدرناش نتأكد إن الطلب وصل. جرّب تاني بعد شوية، أو ابعتلنا على واتساب.";
   }
